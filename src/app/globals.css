@@ -3,8 +3,8 @@
 :root {
   --background: #000000;
   --foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
+  --primary: #EE3F2C;
+  --primary-foreground: #ffffff;
   --accent: #27272a;
   --accent-foreground: #fafafa;
   --card: #09090b;
@@ -27,8 +27,12 @@
   --font-sans: 'Inter', sans-serif;
 }
 
+html {
+  background-color: #000000;
+}
+
 body {
-  background: var(--background);
+  background: transparent;
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

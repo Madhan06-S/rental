@@ -1,13 +1,33 @@
 import { NextResponse } from 'next/server';
 import Razorpay from 'razorpay';
-import { supabase } from '@/lib/supabase'; // NOTE: Should use server role key for backend DB operations generally.
 import { randomUUID } from 'crypto';
 
-// Initialize razorpay instance
-const razorpay = new Razorpay({
-  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'dummy_key',
-  key_secret: process.env.RAZORPAY_SECRET || 'dummy_secret',
-});
+const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+const keySecret = process.env.RAZORPAY_SECRET;
+
+const isDemoMode =
+  !keyId ||
+  !keySecret ||
+  keyId === 'dummy_key' ||
+  keySecret === 'dummy_secret';
+
+function createMockOrder(amountInPaise: number, currency: string, bookingId?: string, customerId?: string) {
+  return {
+    id: `order_${randomUUID().replace(/-/g, '').slice(0, 14)}`,
+    entity: 'order',
+    amount: amountInPaise,
+    amount_paid: 0,
+    amount_due: amountInPaise,
+    currency,
+    receipt: `RCPT_${randomUUID()}`,
+    status: 'created',
+    notes: {
+      bookingId: bookingId || 'none',
+      customerId: customerId || 'none',
+      demo: 'true',
+    },
+  };
+}
 
 export async function POST(req: Request) {
   try {
@@ -17,25 +37,32 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Amount is required' }, { status: 400 });
     }
 
-    // Convert amount to paise as Razorpay expects the amount in the smallest subunit
     const amountInPaise = Math.round(amount * 100);
+    const orderCurrency = currency || 'INR';
 
-    const options = {
+    if (isDemoMode) {
+      return NextResponse.json(
+        { order: createMockOrder(amountInPaise, orderCurrency, bookingId, customerId) },
+        { status: 200 }
+      );
+    }
+
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+
+    const order = await razorpay.orders.create({
       amount: amountInPaise,
-      currency: currency || 'INR',
+      currency: orderCurrency,
       receipt: `RCPT_${randomUUID()}`,
       notes: {
         bookingId: bookingId || 'none',
         customerId: customerId || 'none',
       },
-    };
+    });
 
-    const order = await razorpay.orders.create(options);
-
-    // If using Supabase Admin Client, you could insert the pending payment record right here.
     return NextResponse.json({ order }, { status: 200 });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Error generating order';
     console.error('Razorpay Order error:', error);
-    return NextResponse.json({ error: error.message || 'Error generating order' }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

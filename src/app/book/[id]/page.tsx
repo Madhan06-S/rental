@@ -101,8 +101,13 @@ export default function BookingPage() {
             customerId: customerEmail || 'guest'
           }),
         });
+
+        if (!response.ok) {
+          const { error } = await response.json();
+          throw new Error(error || 'Payment order failed');
+        }
         
-        const { order } = await response.json();
+        await response.json();
         
         // Simulating Razorpay checkout visually to avoid requiring RAZORPAY API loaded dynamically
         // Since we are mocking the application locally

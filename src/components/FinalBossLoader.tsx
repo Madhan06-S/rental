@@ -25,7 +25,7 @@ export default function FinalBossLoader({ onComplete }: { onComplete?: () => voi
     <AnimatePresence>
       {loading && (
         <motion.div
-          className="fixed inset-0 bg-black flex items-center justify-center overflow-hidden z-50"
+          className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center overflow-hidden z-50"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1 }}
@@ -41,7 +41,7 @@ export default function FinalBossLoader({ onComplete }: { onComplete?: () => voi
                baseRadius={0.4}
                clickBurst={true}
                followMouse={true}
-            />
+             />
           </div>
 
           {/* 🌧️ Rain Overlay */}
@@ -57,7 +57,7 @@ export default function FinalBossLoader({ onComplete }: { onComplete?: () => voi
 
           {/* 🌫️ Fog */}
           <motion.div
-            className="absolute w-full h-full bg-gradient-to-t from-black via-gray-900 to-black pointer-events-none z-10"
+            className="absolute w-full h-full bg-gradient-to-t from-black/85 via-black/40 to-black/85 pointer-events-none z-10"
             animate={{ opacity: [0.4, 0.7, 0.4] }}
             transition={{ repeat: Infinity, duration: 3 }}
           />
@@ -79,42 +79,24 @@ export default function FinalBossLoader({ onComplete }: { onComplete?: () => voi
           {/* 🔵 Ambient Blue Glow */}
           <div className="absolute w-[600px] h-[600px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none z-10" />
 
-          {/* 🚗 Car Image (NO BACKGROUND via mix-blend-screen) */}
-          <motion.img
-            src="/car.png"
-            alt="car"
-            className="w-[700px] max-w-[95%] object-contain brightness-125 contrast-150 drop-shadow-[0_0_40px_rgba(0,0,0,0.8)] relative z-20 pointer-events-none mix-blend-screen"
-            initial={{ opacity: 0, scale: 0.9 }}
+          {/* 🚗 HD Car Video from Targo-Logistics (Replacing static image and custom headlights) */}
+          <motion.div
+            className="relative w-[750px] max-w-[90%] aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-[0_0_50px_rgba(255,77,77,0.25)] z-20"
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 2 }}
-          />
-
-          {/* 💡 HEADLIGHTS (RED AND WHITE BLINKING) */}
-          <div className="absolute flex justify-between w-[580px] pointer-events-none z-20 mix-blend-screen">
-
-            {/* LEFT */}
-            <motion.div
-              className="w-40 h-16 blur-[20px] rounded-full"
-              animate={{ 
-                opacity: [0.4, 1, 0.4], 
-                scale: [1, 1.3, 1],
-                backgroundColor: ["#ff0000", "#ffffff", "#ff0000"]
-              }}
-              transition={{ repeat: Infinity, duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 1.5 }}
+          >
+            <video
+              src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260227_042027_c4b2f2ea-1c7c-4d6e-9e3d-81a78063703f.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="w-full h-full object-cover"
             />
-
-            {/* RIGHT */}
-            <motion.div
-              className="w-40 h-16 blur-[20px] rounded-full"
-              animate={{ 
-                opacity: [0.4, 1, 0.4], 
-                scale: [1, 1.3, 1],
-                backgroundColor: ["#ff0000", "#ffffff", "#ff0000"]
-              }}
-              transition={{ repeat: Infinity, duration: 0.8, delay: 0.1, ease: "easeInOut" }}
-            />
-
-          </div>
+            {/* Dark gradient overlay inside video frame */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30 pointer-events-none" />
+          </motion.div>
 
           {/* 🏎️ REV PUSH EFFECT */}
           <motion.div
@@ -125,7 +107,7 @@ export default function FinalBossLoader({ onComplete }: { onComplete?: () => voi
 
           {/* 🔥 ROAD REFLECTION */}
           <motion.div
-            className="absolute bottom-10 w-[500px] h-16 bg-red-500 blur-3xl rounded-full pointer-events-none z-10"
+            className="absolute bottom-10 w-[500px] h-16 bg-[#FF4D4D]/40 blur-3xl rounded-full pointer-events-none z-10"
             animate={{ opacity: [0.2, 0.7, 0.2] }}
             transition={{ repeat: Infinity, duration: 1.5 }}
           />
